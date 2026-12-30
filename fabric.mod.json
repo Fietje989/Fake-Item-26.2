@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "fakeitem",
+  "version": "${version}",
+  "name": "Fake Item",
+  "description": "Ghost-Items, die nur du sehen kannst.",
+  "environment": "client",
+  "entrypoints": { "client": ["de.fakeitem.FakeItemMod"] },
+  "mixins": ["fakeitem.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

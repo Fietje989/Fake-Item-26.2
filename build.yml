@@ -1,0 +1,41 @@
+name: Mod bauen
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Dateien einsortieren
+        run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -o "$z"; done
+          place() {
+            f=$(find . -type f -name "$1" | head -n 1)
+            if [ -z "$f" ]; then echo "::error::Datei fehlt im Repository: $1"; exit 1; fi
+            mkdir -p "$2"
+            [ "$f" -ef "$2/$1" ] || mv "$f" "$2/$1"
+          }
+          place FakeItemMod.java src/main/java/de/fakeitem
+          place GhostItems.java src/main/java/de/fakeitem
+          place ItemStackMixin.java src/main/java/de/fakeitem/mixin
+          place MultiPlayerGameModeMixin.java src/main/java/de/fakeitem/mixin
+          place fabric.mod.json src/main/resources
+          place fakeitem.mixins.json src/main/resources
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.6.0'
+      - run: gradle build --no-daemon --stacktrace
+
+      - name: Jar pruefen
+        run: unzip -l build/libs/fake-item-1.0.0.jar | tee /dev/stderr | grep -q 'de/fakeitem/FakeItemMod.class'
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fake-item-mod
+          path: build/libs/*.jar
